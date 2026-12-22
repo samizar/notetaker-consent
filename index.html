@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Consent for the Nevis Notetaker</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1210);--ink:light-dark(#10151a,#eef3f0);--go:light-dark(#00693f,#5fd6a2)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Schibsted Grotesk",system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:56px 20px 72px}
+h1{font-size:clamp(30px,6vw,40px);line-height:1.1;font-weight:600;margin:0 0 20px}
+h2{font-size:22px;font-weight:600;margin:34px 0 8px}p{margin:0 0 14px}
+a{color:var(--go);text-underline-offset:3px}:focus-visible{outline:3px solid var(--go);outline-offset:2px}
+.try{display:inline-block;margin:4px 0 10px;padding:11px 20px;border-radius:8px;background:#00754a;color:#fff;text-decoration:none;font-weight:500}
+@page{size:A4;margin:16mm 18mm}
+@media print{:root{color-scheme:light}body{font-size:11pt;line-height:1.42}main{max-width:none;padding:0}h1{font-size:22pt;margin-bottom:10pt}h2{font-size:14pt;margin:14pt 0 4pt}p{margin-bottom:7pt}.try{background:none;color:var(--go);padding:0;margin:0 0 7pt;text-decoration:underline}}
+</style></head><body><main>
+<h1>Consent for the Nevis Notetaker</h1>
+<p>An advisor asks a couple “mind if this takes notes?” The husband nods. His wife hasn’t answered and it’s already recording. <a href="https://reworked.co/digital-workplace/lawsuit-ai-notetaker-liability-risk-management/">About a dozen states</a> want a yes from everyone, and <a href="https://www.dwt.com/insights/2006/07/california-supreme-court-applies-electronicrecordi">California applies its rule</a> even when the advisor is in Georgia. Advisors want this over in one sentence. Compliance has to prove it later.</p>
+<p><a href="https://help.gong.io/docs/faqs-for-recording-consent">Gong</a> asks on a web page before every meeting. <a href="https://support.qc.cuny.edu/support/solutions/articles/15000052958">Zoom</a> lets you accept or leave. <a href="https://help.jumpapp.com/en/articles/10064437-how-to-manage-meeting-capture-consent">Jump</a> and <a href="https://help.zocks.io/en/articles/14824053-how-to-set-consent-tracking">Zocks</a> can pick the yes out of the conversation, so they’re listening before they know if they’re allowed to. I couldn’t find how any of them handle several people on one Zoom login.</p>
+<h2>Count the people</h2>
+<p>Nevis stays off until every person has said yes. The advisor asks out loud, with nothing recording, and taps each answer: yes, notes only, or no. Anyone who agrees gets a text or email with a link to undo it, so the client holds the same proof we do. Firms set the wording and can export every answer, but can’t switch the question off.</p>
+<a class="try" href="prototype/">Try the prototype</a>
+<p>It runs on Windows beside desktop or browser Zoom, on the conference room PC, and on the phone at a client’s house. A login called “Boardroom” needs a headcount. If someone comes in late, notes pause until they answer. With no signal we ask everyone again.</p>
+<p>One no turns notes off for the whole meeting, and the screen doesn’t say who it was. The advisor dictates a short recap afterwards and still gets the CRM entry. Otherwise they’d try to talk the client out of it. One “notes only” means no audio. A yes lasts 12 months. If it’s withdrawn, notes stop and old ones are deleted unless the firm has to keep them.</p>
+<h2>What ships first</h2>
+<p>The panel, receipts, recap and compliance log. Then asking in the calendar invite, so people can say no in private. Phone and Teams later. I left out state-by-state rules because we’d be guessing where people are, and voiceprints because <a href="https://www.fisherphillips.com/en/news-insights/ai-meeting-tools-are-the-latest-target-of-illinois-bipa-class-actions.html">Fireflies is being sued</a> over them.</p>
+<p>It’s working if nothing is captured before everyone answers, notes are on within 20 seconds, and few people undo their yes the next day. If an advisor never gets a no, I’d check.</p>
+<h2>What worries me</h2>
+<p>An advisor can tap yes for someone who never answered. The receipt should catch most of that. People walk in unnoticed, so the app asks at the end and deletes that part. Firms in one-party states may find this too strict. The SEC also <a href="https://www.lw.com/en/insights/sec-proposes-modernizing-investment-adviser-recordkeeping-and-establishing-off-channel-comm">proposed on 10 December</a> that some AI transcripts needn’t be kept. It isn’t final, so retention stays a setting.</p>
+</main></body></html>

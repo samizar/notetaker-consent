@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Notetaker consent prototype</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1210);--ink:light-dark(#10151a,#eef3f0);--soft:light-dark(#5a646c,#a3afa9);--line:light-dark(#d9dfdc,#2b3632);--mist:light-dark(#f1f4f2,#161f1b);--go:light-dark(#00754a,#0a7d52);--goink:light-dark(#00693f,#5fd6a2);--stop:light-dark(#2a3138,#2a3138);--warn:light-dark(#a8320f,#ff9a78)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}button,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);cursor:pointer;font-weight:500}
+button:hover{border-color:var(--ink)}:focus-visible{outline:3px solid var(--goink);outline-offset:2px}
+.wrap{max-width:1160px;margin:auto;padding-inline:20px}[hidden]{display:none!important}
+.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}.small{font-size:14px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{padding-block:20px 14px;display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between}
+header h1{font-size:20px;font-weight:600}
+nav{display:flex;flex-wrap:wrap;gap:6px}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#band{background:var(--stop);color:#fff;transition:background .3s}
+#band.on{background:var(--go)}
+#band .wrap{display:grid;grid-template-columns:auto 1fr auto;gap:8px 28px;align-items:center;padding-block:26px;min-height:150px}
+#count{font-size:clamp(44px,9vw,76px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+#say{font-size:clamp(22px,3.4vw,32px);line-height:1.15;font-weight:600}
+#why{margin-top:6px;max-width:60ch}
+#band button{background:#fff;color:#10151a;border-color:#fff}
+@media(max-width:640px){#band .wrap{grid-template-columns:auto 1fr}#act{grid-column:1/-1}}
+</style>
+<header class="wrap"><h1>Consent panel, Nevis Notetaker</h1>
+<nav aria-label="Where the meeting is"><button data-v="zoom">Zoom</button><button data-v="room">Conference room</button><button data-v="home">Client's house</button><button data-v="log">Compliance</button></nav></header>
+
+<main id="meet">
+<section id="band" aria-live="polite"><div class="wrap"><div id="count"></div><div><p id="say"></p><p id="why"></p></div><div id="act"></div></div></section>
+
+<style>
+.cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:36px;padding-block:28px 48px}
+h2{font-size:18px;font-weight:600;margin-bottom:10px}
+#line{font-size:19px;line-height:1.45;padding:16px 18px;background:var(--mist);border-radius:10px;margin-bottom:22px}
+#list>div{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding-block:10px;border-bottom:1px solid var(--line)}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:600;font-size:15px;border:2px dashed var(--soft);color:var(--soft)}
+.av.y{background:var(--go);border:2px solid var(--go);color:#fff}
+.b{display:flex;gap:6px}.b button{padding:8px 13px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+#sig{display:flex;gap:10px;align-items:center;min-height:44px;margin-bottom:10px;cursor:pointer}#sig input{width:22px;height:22px;accent-color:var(--go)}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){#list .b{grid-column:1/-1}#list .b button{flex:1}}
+#scene{background:var(--mist);border-radius:14px;padding:18px;margin-bottom:26px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tile{aspect-ratio:16/10;border-radius:8px;background:light-dark(#dde4e0,#25312c);display:grid;place-items:center;align-content:center;gap:6px;font-size:14px;padding:6px;text-align:center}
+.table{position:relative;aspect-ratio:1.35;max-width:380px;margin:auto}
+.table>i{position:absolute;inset:27% 24%;border-radius:50%;background:light-dark(#dde4e0,#25312c);display:grid;place-items:center;font-style:normal;font-size:14px;text-align:center;padding:8px}
+.table .av{position:absolute;transform:translate(-50%,-50%);background-color:var(--bg)}.table .av.y{background:var(--go)}
+#msg{border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:16px 18px;max-width:420px}
+#msg p+p{margin-top:8px}#msg button{margin-top:12px}
+</style>
+<div class="wrap cols">
+<div>
+<label id="sig" hidden><input type="checkbox" id="off"> The phone has no signal</label>
+<h2 id="sayh">Say this out loud</h2><p id="line"></p>
+<h2>Who's here</h2><div id="list"></div>
+<div class="row" id="tools"></div>
+</div>
+<div><div id="scene"></div>
+<h2>What the client gets</h2><div id="msg"></div></div>
+</div></main>
+
+<style>
+#logv{padding-block:12px 48px}#logv h2{font-size:26px;margin:0 0 6px}
+.nums{display:flex;flex-wrap:wrap;gap:10px 44px;padding-block:18px 24px}.nums b{display:block;font-size:40px;line-height:1.1;font-weight:600}
+details{border-top:1px solid var(--line)}summary{cursor:pointer;display:grid;grid-template-columns:1.1fr 1.4fr 1fr .8fr 1.5fr;gap:4px 14px;padding-block:13px}
+summary:hover{background:var(--mist)}details ul{margin:0 0 16px;padding-left:20px}.bad{color:var(--warn);font-weight:600}
+.pol{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px;margin-top:14px}
+.pol label{display:block;font-weight:600;margin-bottom:6px}select,textarea{width:100%;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:44px}
+@media(max-width:700px){summary{grid-template-columns:1fr 1fr}summary span:last-child{grid-column:1/-1}}
+</style>
+<main id="logv" class="wrap" hidden>
+<h2>Every meeting, every answer</h2><p class="small">Sample meetings. Any meeting you end in this prototype is added at the top. Open a row to see who answered.</p>
+<div class="nums" id="nums"></div><div id="rows"></div>
+<div class="row"><button id="copy">Copy as CSV</button></div>
+<h2 style="margin-top:40px">Firm policy</h2>
+<div class="pol">
+<div><label for="word">What advisors say</label><textarea id="word" rows="5"></textarea></div>
+<div><label for="months">A yes lasts</label><select id="months"><option value="1">1 month</option><option value="6">6 months</option><option value="12">12 months</option></select><p class="small" style="margin-top:8px">After that we ask again. We also ask again if the use changes.</p></div>
+<div><label for="audio">Audio</label><select id="audio"><option value="y">Kept if everyone agrees</option><option value="n">Never kept, notes only</option></select><p class="small" style="margin-top:8px">Asking everyone is always on. There's no switch for it.</p></div>
+</div></main>
+<p class="wrap" style="padding-block:18px"><a href="../" style="color:var(--goink)">Read the PRD</a></p>
+<footer class="wrap small" style="padding-block:18px 30px;border-top:1px solid var(--line)">Concept prototype for a product task. People and meetings are made up, and nothing is recorded or sent.</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const now=()=>new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}),day=()=>new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const p=(n,o)=>({n,a:null,...o}),dana=()=>p('Dana Reyes',{me:1,a:'audio',t:'firm policy'}),mark=()=>p('Mark Hollis',{a:'audio',rem:1,t:'14 Oct'});
+const fresh=k=>({zoom:{people:[dana(),mark(),p('Ellen Hollis')],login:1},room:{people:[dana(),mark(),p('Ellen Hollis'),p('Priya Shah'),p('Tom Hollis')]},home:{people:[dana(),mark(),p('Ellen Hollis')]}})[k];
+const names={zoom:'Zoom',room:'Conference room',home:"Client's house"},join={zoom:'Raj Patel',room:'Lena Ortiz',home:'Ellen’s sister'};
+let S={v:'zoom',m:{zoom:fresh('zoom'),room:fresh('room'),home:fresh('home')},
+ pol:{word:"I'd like Nevis to take notes so I can listen properly. Is everyone OK with that? You can say no, and you can stop it later.",months:'12',audio:'y'},
+ log:[{d:'19 Dec',w:'Hollis review',c:'Zoom',h:4,y:4,r:'Notes and audio',l:['Dana Reyes: yes, firm policy','Mark Hollis: yes, remembered from 14 Oct','Ellen Hollis: yes, asked aloud 10:01','Raj Patel: yes, joined late, notes paused 10:18 to 10:19']},
+ {d:'18 Dec',w:'Okafor onboarding',c:'Conference room',h:5,y:4,r:'Off, one person said no',l:['Sam Lind: yes, firm policy','Ada Okafor: yes, asked aloud 14:02','Chidi Okafor: no, asked aloud 14:02','Two guests: yes, asked aloud 14:03','Recap dictated by advisor 15:10']},
+ {d:'17 Dec',w:'Brandt estate plan',c:"Client's house",h:3,y:3,r:'Notes only',l:['Dana Reyes: yes, firm policy','Greta Brandt: notes only, asked aloud 11:00','Paul Brandt: yes, asked aloud 11:00','Phone had no signal. Answers synced 12:41']},
+ {d:'16 Dec',w:'Nguyen check-in',c:'Zoom',h:2,y:2,r:'Check: no contact for receipt',bad:1,l:['Sam Lind: yes, firm policy','Guest of client: yes, tapped by advisor. No email or phone, so no receipt was sent']}]};
+const said=x=>x.a==='audio'||x.a==='notes';
+const st=m=>{if(m.end)return'end';if(m.people.some(x=>x.a==='no'||x.a==='out'))return'no';if(m.login)return'wait';return m.people.every(said)?'on':'wait'};
+const only=m=>S.pol.audio==='n'||m.people.some(x=>x.a==='notes');
+const ini=n=>n.replace(/[^A-Za-z0-9 ]/g,'').split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const av=(x,h,s)=>`<span class="av ${said(x)&&!h?'y':''}" ${s||''}>${ini(x.n)}</span>`;
+const btn=(t,a,c)=>`<button data-a="${a}" class="${c||''}">${t}</button>`;
+
+function draw(){
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.v));
+ const log=S.v==='log';$('meet').hidden=log;$('logv').hidden=!log;if(log)return drawLog();
+ const m=S.m[S.v],s=st(m),P=m.people;if(s==='on')m.started=1;
+ const heads=P.length+(m.login?1:0),yes=P.filter(said).length,left=heads-yes,hide=s==='no';
+ $('band').className=s==='on'?'on':'';
+ $('count').textContent=hide?'Off':m.end?'Done':yes+'/'+heads;
+ const out=P.some(x=>x.a==='out');
+ let say,why,act='';
+ if(m.end){say=m.end==='ask'?'Did anyone else come in?':m.end==='when'?'Roughly when did they come in?':m.end;why=m.end==='ask'?'Sometimes a person walks in and nobody taps.':m.end==='when'?'We delete everything from that point on.':'It’s in the compliance log now.';
+  act=m.end==='ask'?btn('No, just us','endno')+' '+btn('Yes','endyes'):m.end==='when'?btn('Last 5 minutes','cut5')+' '+btn('Last 15','cut15')+' '+btn('Not sure','cutall'):btn('Start over','reset')}
+ else if(hide){say=out?'Notes stopped':'Notes are off for this meeting';why=m.recap?'Recap saved. The CRM entry is ready for you to check.':out?'What we had is locked. It gets deleted unless the firm has to keep it.':'Carry on as normal. When the client has gone, talk for a minute and you still get your CRM entry.';act=m.recap?btn('End meeting','end'):btn('Dictate a recap','recap')}
+ else if(s==='on'){say='Notes are on';why=only(m)?'Notes only. No audio is kept for anyone.':'Everyone said yes to notes and audio.';act=btn('End meeting','end')}
+ else{say=m.started?'Notes paused':'Notes are off';why=m.login?'One login is called Boardroom. How many people are sitting there?':left+(left===1?' person hasn’t':' people haven’t')+' answered yet.'}
+ $('say').textContent=say;$('why').textContent=why;$('act').innerHTML=act;
+ const allRem=P.every(x=>x.me||x.rem);
+ $('line').textContent=m.started&&s==='wait'?'Welcome. Nevis has been taking notes for us, and I’ve paused it. Is that OK with you?':allRem?'Nevis is taking notes again today, same as last time. Tell me if you’d rather it didn’t.':S.pol.word;
+ $('sayh').hidden=$('line').hidden=s==='on'||hide||!!m.end;
+ $('sig').hidden=S.v!=='home'||!!m.end;$('off').checked=!!m.off;
+ $('list').innerHTML=P.map((x,i)=>{
+  const t=hide?'':x.me?'Covered by firm policy':x.a==='audio'?(x.rem?'Said yes on '+x.t+', still valid':'Yes, '+x.t):x.a==='notes'?'Notes only, '+x.t:x.again?'Asking again, no signal':'Hasn’t answered';
+  const b=hide||m.end||x.me?'':said(x)?btn('Withdraw','out:'+i):btn('Yes','audio:'+i)+btn('Notes only','notes:'+i)+btn('No','no:'+i);
+  return`<div>${av(x,hide)}<span><b>${esc(x.n)}</b><br><span class="small">${t}</span></span><span class="b">${b}</span></div>`}).join('')
+  +(m.login&&!hide&&!m.end?`<div><span class="av">?</span><span><b>Boardroom</b><br><span class="small">One login, how many people?</span></span><span class="b">${[1,2,3,4].map(n=>btn(n,'seats:'+n)).join('')}</span></div>`:'');
+ $('tools').innerHTML=m.end?'':(hide?btn('I tapped that by mistake','undo'):btn(S.v==='zoom'?'Someone joins late':'+1, someone walked in','join'))+btn('Start over','reset');
+ $('scene').innerHTML=S.v==='zoom'?`<div class="tiles">${P.filter(x=>!x.br).map(x=>`<div class="tile">${av(x,hide)}${esc(x.n)}</div>`).join('')}${m.login||P.some(x=>x.br)?`<div class="tile"><span class="b">${m.login?'<span class="av">?</span>':P.filter(x=>x.br).map(x=>av(x,hide,'style="width:32px;height:32px;font-size:12px"')).join('')}</span>Boardroom</div>`:''}</div>`
+  :`<div class="table"><i>${hide?'Notes off':s==='on'?'Notes on':'Waiting'}</i>${P.map((x,i)=>{const a=Math.PI*2*i/P.length+Math.PI/2;return av(x,hide,`style="left:${50+41*Math.cos(a)}%;top:${50+39*Math.sin(a)}%"`)}).join('')}</div>`;
+ const L=P[m.last];
+ $('msg').innerHTML=!L||L.a==='no'?'<p class="small">Tap yes for someone and their receipt shows up here.</p>'
+  :L.a==='out'?`<p>${esc(L.n)}, notes have stopped. Anything already saved is locked. We’ll write again to say if it was deleted, or if your advisor’s firm has to keep it by law.</p>`
+  :L.br?'<p>There’s no phone or email for this person yet, so their receipt can’t go out. Compliance sees it as “to check” until someone adds one.</p>'
+  :`<p>Hi ${esc(L.n)}. You said yes to ${L.a==='notes'||S.pol.audio==='n'?'notes, with no audio kept,':'notes and audio'} in your meeting with Dana Reyes on ${day()} at ${L.t}.</p><p>This covers your meetings with the firm for ${S.pol.months==='1'?'1 month':S.pol.months+' months'}.</p>${m.off?'<p class="small">Goes out when the phone is back online.</p>':''}${m.end?'':btn('I’ve changed my mind','out:'+m.last)}`;
+}
+function drawLog(){
+ $('nums').innerHTML=`<div><b>${S.log.length}</b>meetings</div><div><b>${S.log.filter(r=>r.r.startsWith('Off')||r.r.startsWith('Stopped')).length}</b>with a no or a withdrawal</div><div><b class="${S.log.some(r=>r.bad)?'bad':''}">${S.log.filter(r=>r.bad).length}</b>to check</div>`;
+ $('rows').innerHTML=S.log.map(r=>`<details><summary><span>${r.d}</span><b>${esc(r.w)}</b><span>${r.c}</span><span>${r.y} of ${r.h}</span><span class="${r.bad?'bad':''}">${r.r}</span></summary><ul>${r.l.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>`).join('');
+ $('word').value=S.pol.word;$('months').value=S.pol.months;$('audio').value=S.pol.audio;
+}
+function finish(t,r){const m=S.m[S.v],P=m.people;m.end=t;
+ S.log.unshift({d:day(),w:'Your test meeting',c:names[S.v],h:P.length+(m.login?1:0),y:P.filter(said).length,r,l:P.map(x=>x.n+': '+({audio:'yes',notes:'notes only',no:'no',out:'withdrew'}[x.a]||'no answer')+(x.t?(x.rem?', remembered from ':', ')+x.t:'')).concat(m.recap?['Recap dictated by advisor']:[],m.off?['Phone had no signal, answers sync later']:[])})}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.v){S.v=b.dataset.v;return draw()}
+ const[a,i]=(b.dataset.a||'').split(':'),m=S.m[S.v];if(!a)return;
+ if(['audio','notes','no','out'].includes(a)){const x=m.people[i];m.prev={i:+i,a:x.a,t:x.t,rem:x.rem};x.a=a;x.t=now();x.rem=0;m.last=+i}
+ if(a==='undo'&&m.prev){const x=m.people[m.prev.i];x.a=m.prev.a;x.t=m.prev.t;x.rem=m.prev.rem;m.recap=0;if(!x.a)m.last=null}
+ if(a==='seats'){m.login=0;for(let n=1;n<=+i;n++)m.people.push(p('Boardroom '+n,{br:1}))}
+ if(a==='join'){const n=m.people.filter(x=>x.late).length;m.people.push(p(n?'New person '+(n+1):join[S.v],{late:1}))}
+ if(a==='recap')m.recap=1;
+ if(a==='end'){if(st(m)==='no'){const w=m.people.some(x=>x.a==='out');finish('Meeting ended',w?'Stopped, one person withdrew':'Off, one person said no')}else m.end='ask'}
+ if(a==='endyes')m.end='when';
+ if(a==='endno')finish('Notes are ready',only(m)?'Notes only':'Notes and audio');
+ if(a==='cut5'||a==='cut15')finish('That part is deleted',(a==='cut5'?'Last 5':'Last 15')+' minutes deleted');
+ if(a==='cutall')finish('Notes deleted, to be safe','All notes deleted');
+ if(a==='reset')S.m[S.v]=fresh(S.v);
+ draw()});
+$('off').onchange=e=>{const m=S.m.home;m.off=e.target.checked;if(!m.started)m.people.forEach(x=>{if(m.off&&x.rem&&!x.me){x.a=null;x.again=1;x.old=x.t}else if(!m.off&&x.again&&!x.a){x.a='audio';x.t=x.old;x.again=0}});draw()};
+$('word').oninput=e=>S.pol.word=e.target.value;$('months').onchange=e=>S.pol.months=e.target.value;$('audio').onchange=e=>S.pol.audio=e.target.value;
+$('copy').onclick=async()=>{const q=s=>'"'+String(s).replace(/"/g,'""')+'"';try{await navigator.clipboard.writeText(['Date,Meeting,Where,People,Yes,Result,Answers',...S.log.map(r=>[r.d,r.w,r.c,r.h,r.y,r.r,r.l.join('; ')].map(q).join(','))].join('\n'));$('copy').textContent='Copied'}catch{$('copy').textContent='Copy was blocked'}setTimeout(()=>$('copy').textContent='Copy as CSV',1800)};
+draw();
+}
+</script></body></html>
